@@ -5,7 +5,8 @@
 *~
 erl_crash.dump
 .concrete/DEV_MODE
-deps
+deps/
+doc/
 rebar3
 .rebar3
 _build/

@@ -2,20 +2,20 @@ ERL       ?= erl
 ERLC      ?= $(ERL)c
 APP       := zotonic
 
-# Erlang Rebar downloading
-# see: https://groups.google.com/forum/?fromgroups=#!topic/erlang-programming/U0JJ3SeUv5Y
-REBAR := ./rebar3
+# Prefer the installed Rebar3, falling back to a project-local copy.
+REBAR := $(or $(shell command -v rebar3),./rebar3)
 REBAR_URL := https://s3.amazonaws.com/rebar3/rebar3
 REBAR_OPTS ?=
 # Default target - update sources and call all compile rules in succession
 .PHONY: all
 all: compile
 
-$(REBAR):
+./rebar3:
 	$(ERL) -noshell -s inets -s ssl \
-	  -eval '{ok, saved_to_file} = httpc:request(get, {"$(REBAR_URL)", []}, [], [{stream, "$(REBAR)"}])' \
+	  -eval '{ok, saved_to_file} = httpc:request(get, {"$(REBAR_URL)", []}, [], [{stream, "$@.tmp"}])' \
 	  -s init stop
-	chmod +x $(REBAR)
+	chmod +x $@.tmp
+	mv $@.tmp $@
 
 # Use Rebar to get, update and compile dependencies
 .PHONY: upgrade-deps compile compile shell dialyzer xref test edoc
